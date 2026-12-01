@@ -16,7 +16,7 @@ Los [seis prompts del programa adaptados a Fixlective](frontend/docs/PROMPTS-CLA
 
 El seed carga ejemplos ficticios para la práctica. Diagnóstico y solución son opcionales. El estado archivado indica que el caso sale del listado activo.
 
-La [guía de la clase 12](docs/verification/CLASE-12.md) cubre la migración a Supabase, la colección de Postman y la configuración de Render. La autenticación y el despliegue del frontend corresponden a la clase 13.
+La [guía de la clase 12](docs/verification/CLASE-12.md) cubre la migración a Supabase, la colección de Postman y la configuración de Render. La [guía de autenticación](docs/verification/AUTH.md) explica cómo configurar el registro, la sesión y los permisos por autor.
 
 ## Stack
 
@@ -31,7 +31,7 @@ La [guía de la clase 12](docs/verification/CLASE-12.md) cubre la migración a S
 
 ## Inicio local
 
-Usá Node.js 24, npm y un proyecto de práctica en Supabase. Copiá `backend/.env.example` a `backend/.env` y completá `DATABASE_URL` con el Transaction pooler (6543) y `DIRECT_URL` con el Session pooler (5432). Ambas cadenas se obtienen en **Connect** del proyecto.
+Usá Node.js 24, npm y un proyecto de práctica en Supabase. Copiá `backend/.env.example` a `backend/.env` y completá `DATABASE_URL` con el Transaction pooler (6543) y `DIRECT_URL` con el Session pooler (5432). Ambas cadenas se obtienen en **Connect** del proyecto. Configurá también la URL del proyecto en `SUPABASE_URL`.
 
 Desde la raíz del repositorio:
 
@@ -45,7 +45,7 @@ npm run db:check
 npm run dev
 ```
 
-En otra terminal, desde la raíz:
+Para el frontend, copiá `frontend/.env.example` a `frontend/.env` y cargá la URL del proyecto y su clave publicable. En otra terminal, desde la raíz:
 
 ```sh
 cd frontend
@@ -79,7 +79,7 @@ Si la conexión falla, responde **HTTP 503** con `status: 'error'` y `db: 'unrea
 | `/api/failure-cases/:id` | `GET`, `PATCH`, `DELETE` |
 | `/api/failure-cases?deviceModelId=...` | Casos de un modelo |
 
-Los recursos responden `{ status: 'ok', data: ... }`. Los errores usan `{ status: 'error', data: { message } }`. Crear devuelve 201; validaciones 400, inexistentes 404 y conflictos 409.
+Los endpoints de modelos y casos requieren `Authorization: Bearer <access_token>`. Los usuarios con sesión pueden consultar la biblioteca. Cada autor puede editar o eliminar sus propios registros. El campo `can_edit` indica el permiso del usuario de la solicitud. Los recursos responden `{ status: 'ok', data: ... }`. Los errores usan `{ status: 'error', data: { message } }`. Crear devuelve 201; validaciones 400, inexistentes 404 y conflictos 409.
 
 Un modelo contiene `id`, `brand`, `name`. Un caso contiene `id`, `device_model_id`, `symptom`, `diagnosis`, `solution`, `status`. PostgreSQL asigna el ID nuevo y el estado inicial `active`. `PATCH` permite editar campos y alternar `active` / `archived`. La UI de casos usa archivado; el DELETE permanece disponible en la API.
 

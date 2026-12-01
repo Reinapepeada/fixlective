@@ -1,12 +1,52 @@
-import test from 'node:test';
+import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
+import { createServer } from 'node:http';
+import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import app from '../src/app.js';
 import { getPrisma } from '../src/lib/prisma.js';
 
 const testDatabaseUrl = process.env.TEST_DATABASE_URL;
 process.env.DATABASE_URL = testDatabaseUrl ?? '';
+
+const ownerId = randomUUID();
+const otherUserId = randomUUID();
+let issuer;
+let privateKey;
+let untrustedKey;
+let jwksServer;
+
+before(async () => {
+  const keyPair = await generateKeyPair('ES256');
+  privateKey = keyPair.privateKey;
+  untrustedKey = (await generateKeyPair('ES256')).privateKey;
+  const key = { ...await exportJWK(keyPair.publicKey), alg: 'ES256', kid: 'fixlective-test' };
+  jwksServer = createServer((req, res) => {
+    if (req.url !== '/auth/v1/.well-known/jwks.json') {
+      res.writeHead(404).end();
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ keys: [key] }));
+  });
+  jwksServer.listen(0, '127.0.0.1');
+  await once(jwksServer, 'listening');
+  process.env.SUPABASE_URL = `http://127.0.0.1:${jwksServer.address().port}`;
+  issuer = `${process.env.SUPABASE_URL}/auth/v1`;
+});
+
+after(() => new Promise((resolve) => jwksServer.close(resolve)));
+
+function signToken(claims = {}, key = privateKey) {
+  return new SignJWT({
+    iss: issuer,
+    aud: 'authenticated',
+    role: 'authenticated',
+    sub: ownerId,
+    exp: Math.floor(Date.now() / 1000) + 120,
+    ...claims,
+  }).setProtectedHeader({ alg: 'ES256', kid: 'fixlective-test' }).sign(key);
+}
 
 async function startApi(t) {
   const server = app.listen(0, '127.0.0.1');
@@ -14,16 +54,51 @@ async function startApi(t) {
   t.after(() => new Promise((resolve) => server.close(resolve)));
   const base = `http://127.0.0.1:${server.address().port}/api`;
 
-  async function request(path, method = 'GET', body) {
+  async function request(path, method = 'GET', body, token) {
+    const headers = {};
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    if (token) headers.Authorization = `Bearer ${token}`;
     const response = await fetch(base + path, {
       method,
-      headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+      headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     return { code: response.status, ...await response.json() };
   }
   return { base, request };
 }
+
+test('las rutas CRUD exigen una sesión válida del proyecto de Supabase', async (t) => {
+  const { base, request } = await startApi(t);
+  assert.equal((await request('/device-models')).code, 401);
+  assert.equal((await request('/device-models', 'POST', {})).code, 401);
+  assert.equal((await request('/failure-cases/example-charge')).code, 401);
+  assert.equal((await request('/failure-cases/example-charge', 'PATCH', {})).code, 401);
+  assert.equal((await request('/failure-cases/example-charge', 'DELETE')).code, 401);
+  const malformedAnonymousRequest = await fetch(base + '/device-models', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{',
+  });
+  assert.equal(malformedAnonymousRequest.status, 401);
+
+  const tokens = [
+    'token-invalido',
+    await signToken({}, untrustedKey),
+    await signToken({ exp: 1 }),
+    await signToken({ exp: undefined }),
+    await signToken({ iss: 'https://otro.supabase.co/auth/v1' }),
+    await signToken({ aud: 'anon' }),
+    await signToken({ role: 'service_role' }),
+    await signToken({ sub: 'invalid-user' }),
+    await signToken({ sub: undefined }),
+    await signToken({ is_anonymous: true }),
+  ];
+  for (const token of tokens) {
+    assert.equal((await request('/device-models', 'POST', {}, token)).code, 401);
+  }
+
+  // La sesión válida llega a la validación de entrada sin consultar PostgreSQL.
+  assert.equal((await request('/device-models', 'POST', {}, await signToken())).code, 400);
+});
 
 test('health informa que la base de datos no está disponible', {
   skip: Boolean(testDatabaseUrl),
@@ -35,14 +110,18 @@ test('health informa que la base de datos no está disponible', {
 test('CRUD relacionado, edición parcial, archivado y validaciones por HTTP', {
   skip: !testDatabaseUrl && 'Configurá TEST_DATABASE_URL con una base de prueba migrada.',
 }, async (t) => {
-  const { base, request } = await startApi(t);
+  const { base, request: api } = await startApi(t);
+  const ownerToken = await signToken();
+  const otherToken = await signToken({ sub: otherUserId });
+  const request = (path, method, body) => api(path, method, body, ownerToken);
+  const requestAsOther = (path, method, body) => api(path, method, body, otherToken);
   const prisma = getPrisma();
-  let modelId;
-  let itemId;
+  const modelIds = [];
+  const itemIds = [];
   t.after(async () => {
     try {
-      if (itemId) await prisma.failureCase.deleteMany({ where: { id: itemId } });
-      if (modelId) await prisma.deviceModel.deleteMany({ where: { id: modelId } });
+      if (itemIds.length) await prisma.failureCase.deleteMany({ where: { id: { in: itemIds } } });
+      if (modelIds.length) await prisma.deviceModel.deleteMany({ where: { id: { in: modelIds } } });
     } finally {
       await prisma.$disconnect();
     }
@@ -51,16 +130,21 @@ test('CRUD relacionado, edición parcial, archivado y validaciones por HTTP', {
   const modelName = `Modelo ${randomUUID()}`;
   const missingId = `missing-${randomUUID()}`;
 
-  assert.deepEqual(await request('/health'), { code: 200, status: 'ok', db: 'ok' });
+  assert.deepEqual(await api('/health'), { code: 200, status: 'ok', db: 'ok' });
   assert.ok(Array.isArray((await request('/device-models')).data));
   assert.equal((await request('/device-models', 'POST', { brand: ' ', name: 'X' })).code, 400);
 
   const model = await request('/device-models', 'POST', { brand: ' Prueba ', name: modelName });
-  if (model.code === 201) modelId = model.data.id;
   assert.equal(model.code, 201);
+  const modelId = model.data.id;
+  modelIds.push(modelId);
   const modelPath = `/device-models/${modelId}`;
-  assert.deepEqual(model.data, { id: modelId, brand: 'Prueba', name: modelName });
+  assert.deepEqual(model.data, { id: modelId, brand: 'Prueba', name: modelName, can_edit: true });
   assert.deepEqual((await request(modelPath)).data, model.data);
+  assert.deepEqual((await requestAsOther(modelPath)).data, { ...model.data, can_edit: false });
+  assert.equal((await requestAsOther(modelPath, 'PATCH', { name: 'Cambio ajeno' })).code, 404);
+  assert.equal((await requestAsOther(modelPath, 'DELETE')).code, 404);
+  assert.equal((await request(modelPath, 'PATCH', { owner_id: otherUserId })).code, 400);
   const duplicate = await request('/device-models', 'POST', { brand: 'prueba', name: modelName.toLowerCase() });
   assert.deepEqual(duplicate, {
     code: 409,
@@ -71,8 +155,9 @@ test('CRUD relacionado, edición parcial, archivado y validaciones por HTTP', {
   assert.equal((await request('/failure-cases', 'POST', { device_model_id: missingId, symptom: 'Prueba' })).code, 400);
   assert.equal((await request('/failure-cases', 'POST', { device_model_id: modelId, symptom: '' })).code, 400);
   const item = await request('/failure-cases', 'POST', { device_model_id: modelId, symptom: 'No carga' });
-  if (item.code === 201) itemId = item.data.id;
   assert.equal(item.code, 201);
+  const itemId = item.data.id;
+  itemIds.push(itemId);
   assert.deepEqual(item.data, {
     id: itemId,
     device_model_id: modelId,
@@ -80,8 +165,13 @@ test('CRUD relacionado, edición parcial, archivado y validaciones por HTTP', {
     diagnosis: '',
     solution: '',
     status: 'active',
+    can_edit: true,
   });
   const itemPath = `/failure-cases/${itemId}`;
+  assert.deepEqual((await requestAsOther(itemPath)).data, { ...item.data, can_edit: false });
+  assert.equal((await requestAsOther(itemPath, 'PATCH', { status: 'archived' })).code, 404);
+  assert.equal((await requestAsOther(itemPath, 'DELETE')).code, 404);
+  assert.equal((await request(itemPath, 'PATCH', { owner_id: otherUserId })).code, 400);
 
   const filtered = await request(`/failure-cases?deviceModelId=${modelId}`);
   assert.deepEqual(filtered.data, [item.data]);
@@ -113,8 +203,20 @@ test('CRUD relacionado, edición parcial, archivado y validaciones por HTTP', {
   assert.equal((await request(modelPath)).code, 404);
   assert.equal((await request('/unknown')).code, 404);
 
+  const legacy = await prisma.deviceModel.create({
+    data: { brand: 'Prueba heredada', name: modelName },
+    select: { id: true },
+  });
+  modelIds.push(legacy.id);
+  const legacyPath = `/device-models/${legacy.id}`;
+  assert.equal((await request(legacyPath)).data.can_edit, false);
+  assert.equal((await request(legacyPath, 'PATCH', { name: 'Cambio a legado' })).code, 404);
+  assert.equal((await request(legacyPath, 'DELETE')).code, 404);
+
   const invalidJson = await fetch(base + '/device-models', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{',
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${ownerToken}` },
+    body: '{',
   });
   assert.equal(invalidJson.status, 400);
   assert.match((await invalidJson.json()).data.message, /JSON/);

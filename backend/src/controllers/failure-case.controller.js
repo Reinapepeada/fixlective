@@ -2,10 +2,10 @@ import * as cases from '../models/failure-case.model.js';
 import { findById as findModel } from '../models/device-model.model.js';
 import { fail, textField, validateBody } from '../middlewares/validation.js';
 
-async function requireCase(operation) {
+async function requireCase(operation, editable = false) {
   try {
     const item = await operation;
-    if (item) return item;
+    if (item && (!editable || item.can_edit)) return item;
   } catch (error) {
     if (error.code !== 'P2025') throw error;
   }
@@ -37,28 +37,29 @@ export async function list(req, res) {
   if (deviceModelId !== undefined && (typeof deviceModelId !== 'string' || !deviceModelId.trim())) {
     fail(400, 'El filtro deviceModelId debe ser un ID de modelo.');
   }
-  const data = await cases.findAll(deviceModelId);
+  const data = await cases.findAll(deviceModelId, req.user.id);
   res.json({ status: 'ok', data });
 }
 
 export async function get(req, res) {
-  const data = await requireCase(cases.findById(req.params.id));
+  const data = await requireCase(cases.findById(req.params.id, req.user.id));
   res.json({ status: 'ok', data });
 }
 
 export async function create(req, res) {
-  const data = await cases.create(await validated(req.body));
+  const data = await cases.create(await validated(req.body), req.user.id);
   res.status(201).json({ status: 'ok', data });
 }
 
 export async function update(req, res) {
   const { id } = req.params;
-  await requireCase(cases.findById(id));
-  const data = await requireCase(cases.update(id, await validated(req.body, true)));
+  const userId = req.user.id;
+  await requireCase(cases.findById(id, userId), true);
+  const data = await requireCase(cases.update(id, await validated(req.body, true), userId));
   res.json({ status: 'ok', data });
 }
 
 export async function remove(req, res) {
-  const data = await requireCase(cases.remove(req.params.id));
+  const data = await requireCase(cases.remove(req.params.id, req.user.id));
   res.json({ status: 'ok', data });
 }

@@ -1,0 +1,9 @@
+BEGIN;
+
+ALTER TABLE "device_models" ADD COLUMN "owner_id" UUID;
+ALTER TABLE "failure_cases" ADD COLUMN "owner_id" UUID;
+
+ALTER TABLE "device_models" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "failure_cases" ENABLE ROW LEVEL SECURITY;
+
+COMMIT;

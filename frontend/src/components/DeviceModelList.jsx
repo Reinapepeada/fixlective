@@ -56,11 +56,13 @@ export default function DeviceModelList({ refreshTrigger, onEdit, onChanged }) {
                 <div className="min-w-0"><p className="label text-on-surface-variant mb-2 break-words">{item.brand}</p><h3 className="text-xl break-words">{item.name}</h3></div>
                 <Link className="button-quiet shrink-0" to={`/casos?modelo=${encodeURIComponent(item.id)}`}>Ver casos ↗</Link>
               </div>
-              <footer className="card-actions">
-                <button type="button" className="button-secondary" disabled={busyId !== null} onClick={() => onEdit(item)}>Editar modelo ↗</button>
-                <button type="button" className="button-quiet" disabled={busyId !== null} onClick={() => { setConfirmId(item.id); setActionError(''); }}>Eliminar</button>
-              </footer>
-              {confirmId === item.id ? (
+              {item.can_edit === true ? (
+                <footer className="card-actions">
+                  <button type="button" className="button-secondary" disabled={busyId !== null} onClick={() => onEdit(item)}>Editar modelo ↗</button>
+                  <button type="button" className="button-quiet" disabled={busyId !== null} onClick={() => { setConfirmId(item.id); setActionError(''); }}>Eliminar</button>
+                </footer>
+              ) : null}
+              {item.can_edit === true && confirmId === item.id ? (
                 <div className="confirmation" role="group" aria-label="Confirmar eliminación">
                   <p>¿Eliminar {item.brand} {item.name}? Solo se puede eliminar si no tiene casos asociados.</p>
                   <div className="mt-3 flex flex-wrap gap-2">

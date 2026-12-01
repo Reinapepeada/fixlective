@@ -11,6 +11,7 @@ model DeviceModel {
   id            String        @id @default(dbgenerated("(gen_random_uuid())::text"))
   brand         String        @db.VarChar(80)
   name          String        @db.VarChar(80)
+  owner_id      String?       @db.Uuid
   created_order BigInt        @unique @default(autoincrement())
   failureCases  FailureCase[]
 
@@ -24,6 +25,7 @@ model FailureCase {
   diagnosis       String            @default("") @db.VarChar(2000)
   solution        String            @default("") @db.VarChar(2000)
   status          FailureCaseStatus @default(active)
+  owner_id        String?           @db.Uuid
   created_order   BigInt            @unique @default(autoincrement())
   deviceModel     DeviceModel       @relation(fields: [device_model_id], references: [id], onDelete: Restrict)
 

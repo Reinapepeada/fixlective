@@ -1,4 +1,5 @@
 import { getPrisma } from '../lib/prisma.js';
+import { ownerScope, withEditPermission } from '../lib/ownership.js';
 
 const select = {
   id: true,
@@ -7,18 +8,21 @@ const select = {
   diagnosis: true,
   solution: true,
   status: true,
+  owner_id: true,
 };
 
-export function findAll(deviceModelId) {
-  return getPrisma().failureCase.findMany({
+export async function findAll(deviceModelId, userId) {
+  const records = await getPrisma().failureCase.findMany({
     where: deviceModelId ? { device_model_id: deviceModelId } : {},
     select,
     orderBy: { created_order: 'desc' },
   });
+  return records.map((record) => withEditPermission(record, userId));
 }
 
-export function findById(id) {
-  return getPrisma().failureCase.findUnique({ where: { id }, select });
+export async function findById(id, userId) {
+  const record = await getPrisma().failureCase.findUnique({ where: { id }, select });
+  return withEditPermission(record, userId);
 }
 
 export async function hasModel(id) {
@@ -29,14 +33,16 @@ export async function hasModel(id) {
   return item !== null;
 }
 
-export function create(data) {
-  return getPrisma().failureCase.create({ data, select });
+export async function create(data, userId) {
+  const record = await getPrisma().failureCase.create({ data: { ...data, ...ownerScope(userId) }, select });
+  return withEditPermission(record, userId);
 }
 
-export function update(id, data) {
-  return getPrisma().failureCase.update({ where: { id }, data, select });
+export async function update(id, data, userId) {
+  const record = await getPrisma().failureCase.update({ where: { id, ...ownerScope(userId) }, data, select });
+  return withEditPermission(record, userId);
 }
 
-export function remove(id) {
-  return getPrisma().failureCase.delete({ where: { id }, select: { id: true } });
+export function remove(id, userId) {
+  return getPrisma().failureCase.delete({ where: { id, ...ownerScope(userId) }, select: { id: true } });
 }

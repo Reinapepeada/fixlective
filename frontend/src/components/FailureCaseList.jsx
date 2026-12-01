@@ -101,13 +101,15 @@ export default function FailureCaseList({ refreshTrigger, onEdit, onChanged }) {
                     {item.solution ? <div><dt>Solución registrada</dt><dd>{item.solution}</dd></div> : null}
                   </dl>
                 </div>
-                <footer className="card-actions">
-                  <button type="button" className="button-secondary" disabled={locked} onClick={() => onEdit(item)}>Editar caso ↗</button>
-                  <button type="button" className="button-quiet" disabled={locked} onClick={() => { setConfirmId(item.id); setActionError(''); }}>
-                    {archived ? 'Restaurar' : 'Archivar'}
-                  </button>
-                </footer>
-                {confirmId === item.id ? (
+                {item.can_edit === true ? (
+                  <footer className="card-actions">
+                    <button type="button" className="button-secondary" disabled={locked} onClick={() => onEdit(item)}>Editar caso ↗</button>
+                    <button type="button" className="button-quiet" disabled={locked} onClick={() => { setConfirmId(item.id); setActionError(''); }}>
+                      {archived ? 'Restaurar' : 'Archivar'}
+                    </button>
+                  </footer>
+                ) : null}
+                {item.can_edit === true && confirmId === item.id ? (
                   <div className="confirmation" role="group" aria-label="Confirmar cambio de estado">
                     <p>¿{archived ? 'Restaurar' : 'Archivar'} este caso? {archived ? 'Volverá a Activos.' : 'Se conservará en Archivados.'}</p>
                     <div className="mt-3 flex flex-wrap gap-2">

@@ -1,8 +1,8 @@
-import axios from 'axios';
+import { api } from './api.js';
 
-const BASE = '/api/device-models';
-export const getAll = async (signal) => (await axios.get(BASE, { signal })).data.data;
-export const getById = async (id) => (await axios.get(`${BASE}/${id}`)).data.data;
-export const create = async (data) => (await axios.post(BASE, data)).data.data;
-export const update = async (id, patch) => (await axios.patch(`${BASE}/${id}`, patch)).data.data;
-export const remove = async (id) => (await axios.delete(`${BASE}/${id}`)).data.data;
+const BASE = '/device-models';
+export const getAll = async (signal) => (await api.get(BASE, { signal })).data.data;
+export const getById = async (id) => (await api.get(`${BASE}/${id}`)).data.data;
+export const create = async (data) => (await api.post(BASE, data)).data.data;
+export const update = async (id, patch) => (await api.patch(`${BASE}/${id}`, patch)).data.data;
+export const remove = async (id) => (await api.delete(`${BASE}/${id}`)).data.data;

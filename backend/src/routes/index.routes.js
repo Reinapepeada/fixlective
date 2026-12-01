@@ -1,6 +1,7 @@
-import { Router } from 'express';
+import { json, Router } from 'express';
 import * as deviceModels from '../controllers/device-model.controller.js';
 import * as failureCases from '../controllers/failure-case.controller.js';
+import { requireAuth } from '../middlewares/auth.middleware.js';
 import { getPrisma } from '../lib/prisma.js';
 
 const router = Router();
@@ -13,6 +14,8 @@ router.get('/health', async (_req, res) => {
   }
   res.json({ status: 'ok', db: 'ok' });
 });
+
+router.use(['/device-models', '/failure-cases'], requireAuth, json());
 
 router.route('/device-models').get(deviceModels.list).post(deviceModels.create);
 router.route('/device-models/:id')
