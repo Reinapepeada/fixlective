@@ -28,7 +28,8 @@ export default function LoginPage() {
   if (loading) return <p className="list-state" role="status">Cargando sesión…</p>;
   if (session) {
     const from = location.state?.from;
-    if (from?.pathname !== '/casos' && from?.pathname !== '/modelos') {
+    const libraryPath = /^\/casos(?:\/[a-z0-9_-]+(?:\/editar)?)?$/i;
+    if (from?.pathname !== '/modelos' && !libraryPath.test(from?.pathname ?? '')) {
       return <Navigate to="/casos" replace />;
     }
     const search = typeof from.search === 'string' ? new URLSearchParams(from.search).toString() : '';

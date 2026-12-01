@@ -10,11 +10,11 @@ Backend Express con PostgreSQL y Prisma 7, y frontend React para registrar y con
 
 Los [seis prompts del programa adaptados a Fixlective](frontend/docs/PROMPTS-CLASES-10-11.md) documentan las equivalencias con CuidAR, el orden de ejecución, las restricciones y las tareas asincrónicas.
 
-- **Casos de falla** (`/casos`): listado, búsqueda por texto, filtro por modelo, creación y edición. Archivar/restaurar con confirmación y pestañas Activos / Archivados / Todos.
+- **Casos de falla** (`/casos`). Buscá por modelo, síntoma, sinónimos o pruebas. Las fichas revisadas tienen enlaces públicos. Con sesión podés registrar casos y administrar los propios.
 - **Modelos de celulares** (`/modelos`): listado, creación, edición y eliminación con confirmación. Un modelo con casos asociados no se puede eliminar.
-- Ambas listas manejan carga, error con reintento y lista vacía. El feedback de éxito dura tres segundos.
+- Ambas listas manejan carga, error con reintento y lista vacía.
 
-El seed carga ejemplos ficticios para la práctica. Diagnóstico y solución son opcionales. El estado archivado indica que el caso sale del listado activo.
+El registro inicial requiere modelo y síntoma. La ficha admite variante, pruebas con resultado, diagnóstico, solución y comprobación final. Los ejemplos ficticios del seed se ven en la biblioteca con sesión y quedan sin publicar.
 
 La [guía de la clase 12](docs/verification/CLASE-12.md) cubre la migración a Supabase, la colección de Postman y la configuración de Render. La [guía de autenticación](docs/verification/AUTH.md) explica cómo configurar el registro, la sesión y los permisos por autor.
 
@@ -77,11 +77,13 @@ Si la conexión falla, responde **HTTP 503** con `status: 'error'` y `db: 'unrea
 | `/api/device-models/:id` | `GET`, `PATCH`, `DELETE` |
 | `/api/failure-cases` | `GET`, `POST` |
 | `/api/failure-cases/:id` | `GET`, `PATCH`, `DELETE` |
-| `/api/failure-cases?deviceModelId=...` | Casos de un modelo |
+| `/api/failure-cases?deviceModelId=...` | Casos de un modelo con sesión |
+| `/api/library/cases`, `/api/library/cases/:id` | Lectura pública de fichas revisadas |
+| `/api/failure-cases/:id/review`, `/api/failure-cases/:id/feedback` | `PUT` con sesión |
 
-Los endpoints de modelos y casos requieren `Authorization: Bearer <access_token>`. Los usuarios con sesión pueden consultar la biblioteca. Cada autor puede editar o eliminar sus propios registros. El campo `can_edit` indica el permiso del usuario de la solicitud. Los recursos responden `{ status: 'ok', data: ... }`. Los errores usan `{ status: 'error', data: { message } }`. Crear devuelve 201; validaciones 400, inexistentes 404 y conflictos 409.
+Los endpoints de modelos y casos de trabajo requieren `Authorization: Bearer <access_token>`. Con sesión se puede consultar el catálogo interno. Cada autor puede editar o eliminar sus casos. El campo `can_edit` indica el permiso de la solicitud. Los recursos responden `{ status: 'ok', data: ... }` y los errores incluyen un mensaje en `data.message`.
 
-Un modelo contiene `id`, `brand`, `name`. Un caso contiene `id`, `device_model_id`, `symptom`, `diagnosis`, `solution`, `status`. PostgreSQL asigna el ID nuevo y el estado inicial `active`. `PATCH` permite editar campos y alternar `active` / `archived`. La UI de casos usa archivado; el DELETE permanece disponible en la API.
+Un modelo contiene `id`, `brand` y `name`. En los casos, `outcome` representa el resultado técnico y `status` controla el archivo. Consultá la [guía de permisos y revisión](docs/verification/AUTH.md) para publicar fichas.
 
 ## Despliegue del backend
 

@@ -3,6 +3,7 @@ import { API_URL } from '../config.js';
 import { supabase } from '../lib/supabase.js';
 
 export const api = axios.create({ baseURL: API_URL + '/api' });
+export const publicApi = axios.create({ baseURL: API_URL + '/api' });
 
 api.interceptors.request.use(async (request) => {
   if (supabase) {

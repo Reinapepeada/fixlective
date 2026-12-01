@@ -15,6 +15,9 @@ router.get('/health', async (_req, res) => {
   res.json({ status: 'ok', db: 'ok' });
 });
 
+router.get('/library/cases', failureCases.listPublished);
+router.get('/library/cases/:id', failureCases.getPublished);
+
 router.use(['/device-models', '/failure-cases'], requireAuth, json());
 
 router.route('/device-models').get(deviceModels.list).post(deviceModels.create);
@@ -23,5 +26,8 @@ router.route('/device-models/:id')
 router.route('/failure-cases').get(failureCases.list).post(failureCases.create);
 router.route('/failure-cases/:id')
   .get(failureCases.get).patch(failureCases.update).delete(failureCases.remove);
+
+router.put('/failure-cases/:id/review', failureCases.review);
+router.put('/failure-cases/:id/feedback', failureCases.setFeedback);
 
 export default router;

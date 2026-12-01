@@ -24,13 +24,32 @@ model FailureCase {
   symptom         String            @db.VarChar(500)
   diagnosis       String            @default("") @db.VarChar(2000)
   solution        String            @default("") @db.VarChar(2000)
+  variant         String            @default("") @db.VarChar(120)
+  checks          Json              @default("[]")
+  verification    String            @default("") @db.VarChar(1000)
+  outcome         CaseOutcome       @default(open)
   status          FailureCaseStatus @default(active)
+  revision        Int               @default(1)
+  reviewed_at     DateTime?         @db.Timestamptz(3)
+  reviewed_model  Json?
   owner_id        String?           @db.Uuid
   created_order   BigInt            @unique @default(autoincrement())
   deviceModel     DeviceModel       @relation(fields: [device_model_id], references: [id], onDelete: Restrict)
+  feedback        CaseFeedback[]
 
   @@index([device_model_id])
   @@map("failure_cases")
+}
+
+model CaseFeedback {
+  case_id  String
+  revision Int
+  user_id  String         @db.Uuid
+  choice   FeedbackChoice
+  item     FailureCase    @relation(fields: [case_id], references: [id], onDelete: Cascade)
+
+  @@id([case_id, revision, user_id])
+  @@map("case_feedback")
 }
 
 enum FailureCaseStatus {
@@ -38,4 +57,19 @@ enum FailureCaseStatus {
   archived
 
   @@map("failure_case_status")
+}
+
+enum CaseOutcome {
+  open
+  resolved
+  unresolved
+
+  @@map("case_outcome")
+}
+
+enum FeedbackChoice {
+  useful
+  not_applicable
+
+  @@map("feedback_choice")
 }

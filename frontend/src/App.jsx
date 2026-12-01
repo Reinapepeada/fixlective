@@ -4,6 +4,8 @@ import { useAuth } from './auth/AuthContext.jsx';
 import RequireAuth from './auth/RequireAuth.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import FailureCasesPage from './pages/FailureCasesPage.jsx';
+import CaseDetailPage from './pages/CaseDetailPage.jsx';
+import CaseEditorPage from './pages/CaseEditorPage.jsx';
 import DeviceModelsPage from './pages/DeviceModelsPage.jsx';
 import { supabase } from './lib/supabase.js';
 import fixlectiveWordmark from './assets/brand/fixlective-wordmark.png';
@@ -31,11 +33,11 @@ export default function App() {
       <a className="skip-link" href="#main-content">Ir al contenido</a>
       <header className="site-header">
         <div className="header-inner">
-          <Link to={session ? '/casos' : '/login'} className="brand" aria-label="Fixlective, inicio">
+          <Link to="/casos" className="brand" aria-label="Fixlective, inicio">
             <img src={fixlectiveWordmark} alt="Fixlective" width="2172" height="724" />
           </Link>
           <span className="label hidden lg:block text-on-surface-variant">Inteligencia colectiva / Fallas técnicas</span>
-          {session && (
+          {session ? (
             <div className="ml-auto flex min-w-0 items-center gap-2 sm:gap-4">
               <span className="min-w-0 truncate text-xs text-on-surface-variant" title={session.user.email}>
                 {session.user.email}
@@ -43,7 +45,7 @@ export default function App() {
               <button type="button" className="button-secondary shrink-0" onClick={signOut}
                 disabled={signingOut} aria-busy={signingOut}>Salir</button>
             </div>
-          )}
+          ) : <Link className="button-secondary ml-auto" to="/login">Ingresar</Link>}
         </div>
         {session && (
           <nav className="main-nav" aria-label="Navegación principal">
@@ -57,14 +59,17 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/casos" replace />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/casos" element={<FailureCasesPage />} />
+          <Route path="/casos/:id" element={<CaseDetailPage />} />
           <Route element={<RequireAuth />}>
-            <Route path="/casos" element={<FailureCasesPage />} />
+            <Route path="/casos/nuevo" element={<CaseEditorPage />} />
+            <Route path="/casos/:id/editar" element={<CaseEditorPage />} />
             <Route path="/modelos" element={<DeviceModelsPage />} />
           </Route>
           <Route path="*" element={<div className="list-state"><h1>Esta página no existe.</h1><Link className="button-primary mt-6" to="/">Volver al inicio</Link></div>} />
         </Routes>
       </main>
-      <footer className="site-footer"><span className="label">FIXLECTIVE / Biblioteca de fallas</span><p>Entorno de práctica.</p></footer>
+      <footer className="site-footer"><span className="label">FIXLECTIVE / Biblioteca de fallas</span></footer>
     </>
   );
 }

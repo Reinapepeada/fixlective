@@ -12,6 +12,8 @@ process.env.DATABASE_URL = testDatabaseUrl ?? '';
 
 const ownerId = randomUUID();
 const otherUserId = randomUUID();
+const reviewerId = randomUUID();
+process.env.FIXLECTIVE_REVIEWER_IDS = reviewerId;
 let issuer;
 let privateKey;
 let untrustedKey;
@@ -164,8 +166,16 @@ test('CRUD relacionado, edición parcial, archivado y validaciones por HTTP', {
     symptom: 'No carga',
     diagnosis: '',
     solution: '',
+    variant: '',
+    checks: [],
+    verification: '',
+    outcome: 'open',
+    reviewed_at: null,
+    revision: 1,
     status: 'active',
+    deviceModel: { id: modelId, name: modelName, brand: 'Prueba' },
     can_edit: true,
+    can_review: false,
   });
   const itemPath = `/failure-cases/${itemId}`;
   assert.deepEqual((await requestAsOther(itemPath)).data, { ...item.data, can_edit: false });
@@ -196,6 +206,59 @@ test('CRUD relacionado, edición parcial, archivado y validaciones por HTTP', {
   assert.equal((await request(itemPath, 'PATCH', { status: 'active' })).data.status, 'active');
   assert.equal((await request(modelPath, 'PATCH', { name: 'Modelo corregido' })).data.brand, 'Prueba');
   assert.equal((await request(modelPath)).data.name, 'Modelo corregido');
+
+  const publicPath = '/library/cases/' + itemId;
+  const reviewerToken = await signToken({ sub: reviewerId });
+  const review = (publish, revision) => api(itemPath + '/review', 'PUT', { publish, revision }, reviewerToken);
+  const vote = (choice, revision) => requestAsOther(itemPath + '/feedback', 'PUT', { choice, revision });
+  assert.equal((await api(publicPath)).code, 404);
+  assert.deepEqual((await api('/library/cases?deviceModelId=' + modelId)).data, []);
+  assert.equal((await request(itemPath + '/review', 'PUT', { publish: true, revision: 1 })).code, 403);
+  const incompleteRevision = (await request(itemPath)).data.revision;
+  assert.equal((await review(true, incompleteRevision)).code, 400);
+  assert.equal((await vote('useful', 1)).code, 404);
+  assert.equal((await request(itemPath, 'PATCH', { checks: [{ procedure: 'Medir' }] })).code, 400);
+
+  const documented = await request(itemPath, 'PATCH', {
+    variant: ' Variante de prueba ',
+    checks: [{ procedure: 'Prueba reproducible', result: 'Resultado de prueba' }],
+    outcome: 'resolved',
+    diagnosis: 'Diagnóstico de prueba',
+    solution: 'Solución de prueba',
+    verification: 'Comprobación de prueba',
+  });
+  assert.equal(documented.code, 200);
+  const revision = documented.data.revision;
+  assert.equal((await review(true, incompleteRevision)).code, 409);
+  assert.equal((await review(true, revision)).code, 200);
+  const publicItem = await api(publicPath);
+  assert.equal(publicItem.code, 200);
+  assert.equal(publicItem.data.variant, 'Variante de prueba');
+  assert.equal(publicItem.data.checks[0].result, 'Resultado de prueba');
+  for (const forbidden of ['owner_id', 'can_edit', 'can_review', 'reviewed_model', 'revision', 'feedback_counts']) {
+    assert.equal(forbidden in publicItem.data, false);
+  }
+  assert.deepEqual((await api('/library/cases?deviceModelId=' + modelId)).data, [publicItem.data]);
+  assert.equal((await api(itemPath + '/feedback', 'PUT', { choice: 'useful', revision })).code, 401);
+  assert.deepEqual((await vote('useful', revision)).data, { choice: 'useful' });
+  assert.deepEqual((await vote('not_applicable', revision)).data, { choice: 'not_applicable' });
+  const readerCopy = (await requestAsOther(itemPath)).data;
+  assert.equal(readerCopy.my_feedback, 'not_applicable');
+  assert.equal('feedback_counts' in readerCopy, false);
+  assert.deepEqual((await api(itemPath, 'GET', undefined, reviewerToken)).data.feedback_counts,
+    { useful: 0, not_applicable: 1 });
+
+  assert.equal((await request(modelPath, 'PATCH', { name: 'Modelo sin revisión' })).code, 200);
+  assert.equal((await api(publicPath)).data.deviceModel.name, publicItem.data.deviceModel.name);
+  const changed = await request(itemPath, 'PATCH', { verification: 'Comprobación ampliada' });
+  assert.equal(changed.data.reviewed_at, null);
+  assert.equal((await api(publicPath)).code, 404);
+  assert.equal((await review(true, revision)).code, 409);
+  assert.equal((await review(true, changed.data.revision)).code, 200);
+  assert.equal((await vote('useful', revision)).code, 409);
+  assert.equal((await requestAsOther(itemPath)).data.my_feedback, null);
+  assert.equal((await review(false, changed.data.revision)).code, 200);
+  assert.equal((await api(publicPath)).code, 404);
 
   assert.equal((await request(itemPath, 'DELETE')).code, 200);
   assert.equal((await request(itemPath)).code, 404);

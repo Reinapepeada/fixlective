@@ -11,14 +11,20 @@ El registro y el acceso usan correo y contraseña de Supabase Auth. React mantie
 ## Permisos de la biblioteca
 
 - `GET /api/health` sigue disponible sin sesión.
-- Modelos y casos requieren una sesión válida. Las lecturas muestran el catálogo compartido.
+- La biblioteca pública muestra solo las fichas revisadas. El catálogo completo y las acciones de escritura requieren sesión.
 - Cada alta asigna el autor desde el JWT verificado. Únicamente ese autor puede editar, archivar o eliminar su registro.
 - Los registros existentes sin autor se conservan para consulta. El API responde `can_edit` para que la interfaz muestre las acciones permitidas.
-- La migración activa RLS sin políticas directas en las dos tablas. La API de Express conserva el acceso vía Prisma y decide cada permiso. [Seguridad de la Data API](https://supabase.com/docs/guides/api/securing-your-api)
+- Las tablas de modelos, casos y respuestas tienen RLS habilitado y carecen de políticas de acceso directo. La API de Express conserva el acceso vía Prisma y decide cada permiso. [Seguridad de la Data API](https://supabase.com/docs/guides/api/securing-your-api)
+
+## Revisión y publicación
+
+Configurá `FIXLECTIVE_REVIEWER_IDS` en el backend con los UUID de Auth de los revisores autorizados, separados por coma. Con la variable vacía, la publicación no está habilitada para ninguna cuenta.
+
+Un revisor puede publicar desde la ficha si el caso está activo, resuelto e incluye diagnóstico, solución, al menos una prueba con resultado y comprobación final. Confirmá que la ficha contiene información técnica que se puede compartir. La edición o el archivo retiran la ficha pública y requieren otra revisión antes de volver a publicarla. Las respuestas se registran por cuenta y versión de la ficha.
 
 ## Comprobación con dos cuentas
 
-1. Entrá a `/casos` sin sesión. La aplicación abre `/login` y la API devuelve 401 si consultás un recurso sin token.
+1. Entrá a `/casos` sin sesión para ver la biblioteca revisada. Al abrir `/casos/nuevo`, la aplicación pide iniciar sesión. La API devuelve 401 al consultar el catálogo completo sin token.
 2. Iniciá sesión con la cuenta A. Creá un modelo y un caso, y comprobá que podés editarlos.
 3. Iniciá sesión con la cuenta B. Confirmá que aparecen en la biblioteca y que las acciones de edición están reservadas a A. El intento de modificar esos registros por HTTP devuelve 404.
 4. Cerrá sesión y comprobá que las rutas protegidas vuelven a pedir acceso.
