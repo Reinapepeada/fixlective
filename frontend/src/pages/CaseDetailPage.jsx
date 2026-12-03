@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 import CaseStatus from '../components/CaseStatus.jsx';
+import TechnicalCaseContent, { EvidenceLabel } from '../components/TechnicalCaseContent.jsx';
+import { getEditorialCase } from '../lib/editorial-cases.js';
 import * as cases from '../services/failure-cases.service.js';
 
 const feedbackOptions = [['useful', 'Me sirvió'], ['not_applicable', 'No aplicó']];
@@ -10,13 +12,14 @@ export default function CaseDetailPage() {
   const { id } = useParams();
   const { session, loading } = useAuth();
   const memberId = session?.user.id;
-  if (loading) return <p className="list-state" role="status">Cargando ficha…</p>;
+  if (loading && !getEditorialCase(id)) return <p className="list-state" role="status">Cargando ficha…</p>;
   return <CaseDetail key={JSON.stringify([id, memberId])} id={id} memberId={memberId} />;
 }
 
 function CaseDetail({ id, memberId }) {
   const location = useLocation();
-  const [item, setItem] = useState(null);
+  const editorial = getEditorialCase(id);
+  const [item, setItem] = useState(editorial ?? null);
   const [loadError, setLoadError] = useState(null);
   const [retry, setRetry] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -27,12 +30,13 @@ function CaseDetail({ id, memberId }) {
   const library = '/casos' + (librarySearch ? '?' + librarySearch : '');
 
   useEffect(() => {
+    if (editorial && !memberId) return;
     const controller = new AbortController();
     const get = memberId ? cases.getById : cases.getPublicById;
     get(id, controller.signal).then((record) => {
       if (!controller.signal.aborted) setItem(record);
     }).catch((err) => {
-      if (controller.signal.aborted) return;
+      if (controller.signal.aborted || editorial) return;
       const missing = err.response?.status === 404;
       setLoadError({
         missing,
@@ -40,7 +44,7 @@ function CaseDetail({ id, memberId }) {
       });
     });
     return () => controller.abort();
-  }, [id, memberId, retry]);
+  }, [editorial, id, memberId, retry]);
 
   async function run(action, success) {
     if (busy) return;
@@ -74,7 +78,8 @@ function CaseDetail({ id, memberId }) {
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(new URL(location.pathname, window.location.origin).href);
+      const href = '/casos/' + encodeURIComponent(item.slug ?? item.id) + (item.kind === 'guide' ? '/' : '');
+      await navigator.clipboard.writeText(new URL(href, window.location.origin).href);
       setError('');
       setMessage('Enlace copiado.');
     } catch {
@@ -102,32 +107,15 @@ function CaseDetail({ id, memberId }) {
                 <p className="label break-words">
                   {[item.deviceModel?.brand, item.deviceModel?.name, item.variant].filter(Boolean).join(' · ')}
                 </p>
-                <CaseStatus item={item} />
+                {item.kind === 'guide' ? <EvidenceLabel item={item} /> : <CaseStatus item={item} />}
               </div>
-              <h1 className="break-words">{item.symptom}</h1>
+              <h1 className="break-words">{item.title || item.symptom}</h1>
             </header>
-            {item.checks?.length > 0 && (
-              <section aria-labelledby="tests-heading">
-                <h2 id="tests-heading" className="mb-3 text-xl font-semibold">Pruebas y resultados</h2>
-                <ol className="space-y-3">
-                  {item.checks.map(({ procedure, result }, index) => (
-                    <li key={index} className="border border-outline-variant p-4 break-words">
-                      <p className="font-semibold whitespace-pre-wrap">{procedure}</p>
-                      <p className="mt-2 whitespace-pre-wrap"><span className="font-medium">Resultado </span>{result}</p>
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            )}
-            <dl className="case-details">
-              <div><dt>Diagnóstico</dt><dd>{item.diagnosis || 'Pendiente de diagnóstico.'}</dd></div>
-              {item.solution && <div><dt>Solución</dt><dd>{item.solution}</dd></div>}
-              {item.verification && <div><dt>Comprobación final</dt><dd>{item.verification}</dd></div>}
-            </dl>
+            <TechnicalCaseContent item={item} />
             {(item.can_edit || item.can_review || item.reviewed_at) && (
               <div className="mt-6 flex flex-wrap gap-2">
                 {item.can_edit && <>
-                  <Link className="button-secondary" to={currentPath.pathname + '/editar'}
+                  <Link className="button-secondary" to={'/casos/' + encodeURIComponent(item.slug ?? item.id) + '/editar'}
                     state={{ librarySearch }}>Editar ficha</Link>
                   <button type="button" className="button-quiet" disabled={busy} onClick={changeArchive}>
                     {item.status === 'archived' ? 'Restaurar' : 'Archivar'}
@@ -144,7 +132,7 @@ function CaseDetail({ id, memberId }) {
               </div>
             )}
           </article>
-          {item.reviewed_at && (
+          {item.reviewed_at && (!memberId || item.revision) && (
             <div className="panel mt-5 p-5">
               <h2 className="mb-3 text-lg font-semibold">¿Te sirvió esta ficha?</h2>
               {memberId ? (

@@ -21,6 +21,12 @@ model DeviceModel {
 model FailureCase {
   id              String            @id @default(dbgenerated("(gen_random_uuid())::text"))
   device_model_id String
+  slug            String?           @unique @db.VarChar(96)
+  title           String            @default("") @db.VarChar(140)
+  summary         String            @default("") @db.VarChar(320)
+  kind            CaseKind          @default(repair)
+  category        String            @default("") @db.VarChar(80)
+  details         Json              @default("{}")
   symptom         String            @db.VarChar(500)
   diagnosis       String            @default("") @db.VarChar(2000)
   solution        String            @default("") @db.VarChar(2000)
@@ -72,4 +78,11 @@ enum FeedbackChoice {
   not_applicable
 
   @@map("feedback_choice")
+}
+
+enum CaseKind {
+  repair
+  guide
+
+  @@map("case_kind")
 }

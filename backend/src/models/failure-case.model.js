@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Prisma } from '../generated/prisma/client.ts';
 import { getPrisma } from '../lib/prisma.js';
 import { ownerScope, withEditPermission } from '../lib/ownership.js';
@@ -6,6 +7,12 @@ import { fail } from '../middlewares/validation.js';
 
 const technicalFields = {
   id: true,
+  slug: true,
+  title: true,
+  summary: true,
+  kind: true,
+  category: true,
+  details: true,
   device_model_id: true,
   symptom: true,
   diagnosis: true,
@@ -26,21 +33,36 @@ const select = {
   deviceModel: { select: { id: true, brand: true, name: true } },
 };
 
-const published = { status: 'active', outcome: 'resolved', reviewed_at: { not: null } };
+const published = {
+  status: 'active',
+  reviewed_at: { not: null },
+  OR: [{ kind: 'guide' }, { kind: 'repair', outcome: 'resolved' }],
+};
 const clearReview = { reviewed_at: null, reviewed_model: Prisma.DbNull };
 
 function privateCase(record, userId) {
   if (!record) return record;
   const { reviewed_model, ...data } = record;
+  const repair = record.kind === 'repair';
   return {
-    ...withEditPermission(data, userId),
+    ...withEditPermission(data, repair ? userId : null),
     deviceModel: reviewed_model ?? data.deviceModel,
-    can_review: isReviewer(userId),
+    can_review: repair && isReviewer(userId),
   };
 }
 
 function publicCase({ reviewed_model, ...data }) {
   return { ...data, deviceModel: reviewed_model };
+}
+
+function caseReference(reference) {
+  return { OR: [{ id: reference }, { slug: reference }] };
+}
+
+function caseSlug(title, id) {
+  const prefix = title.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 63).replace(/-+$/g, '');
+  return (prefix || 'caso') + '-' + id.replace(/-/g, '');
 }
 
 export async function findAll(deviceModelId, userId) {
@@ -56,36 +78,37 @@ export async function findPublished(deviceModelId) {
   const records = await getPrisma().failureCase.findMany({
     where: { ...published, device_model_id: deviceModelId },
     select: technicalFields,
-    orderBy: { reviewed_at: 'desc' },
+    orderBy: [{ reviewed_at: 'desc' }, { created_order: 'desc' }],
   });
   return records.map(publicCase);
 }
 
-export async function findPublishedById(id) {
+export async function findPublishedById(reference) {
   const record = await getPrisma().failureCase.findFirst({
-    where: { ...published, id },
+    where: { AND: [published, caseReference(reference)] },
     select: technicalFields,
   });
   return record && publicCase(record);
 }
 
-export async function findById(id, userId) {
-  const record = await getPrisma().failureCase.findUnique({ where: { id }, select });
+export async function findById(reference, userId) {
+  const record = await getPrisma().failureCase.findFirst({ where: caseReference(reference), select });
   return privateCase(record, userId);
 }
 
-export async function findDetails(id, userId) {
-  const item = await findById(id, userId);
+export async function findDetails(reference, userId) {
+  const item = await findById(reference, userId);
   if (!item?.reviewed_at) return item;
-  const where = { case_id: id, revision: item.revision };
+  const where = { case_id: item.id, revision: item.revision };
+  const reviewer = isReviewer(userId);
   const rows = await getPrisma().caseFeedback.findMany({
-    where: item.can_review ? where : { ...where, user_id: userId },
+    where: reviewer ? where : { ...where, user_id: userId },
     select: { choice: true, user_id: true },
   });
   return {
     ...item,
     my_feedback: rows.find((row) => row.user_id === userId)?.choice ?? null,
-    ...(item.can_review && {
+    ...(reviewer && {
       feedback_counts: {
         useful: rows.filter((row) => row.choice === 'useful').length,
         not_applicable: rows.filter((row) => row.choice === 'not_applicable').length,
@@ -103,30 +126,37 @@ export async function hasModel(id) {
 }
 
 export async function create(data, userId) {
-  const record = await getPrisma().failureCase.create({ data: { ...data, ...ownerScope(userId) }, select });
+  const id = randomUUID();
+  const slug = caseSlug(data.title || data.symptom, id);
+  const record = await getPrisma().failureCase.create({
+    data: { ...data, id, slug, ...ownerScope(userId) },
+    select,
+  });
   return privateCase(record, userId);
 }
 
 export async function update(id, data, userId) {
   const record = await getPrisma().failureCase.update({
-    where: { id, ...ownerScope(userId) },
+    where: { id, kind: 'repair', ...ownerScope(userId) },
     data: { ...data, ...clearReview, revision: { increment: 1 } },
     select,
   });
   return privateCase(record, userId);
 }
 
-export async function review(id, revision, publish, reviewerId) {
+export async function review(reference, revision, publish, reviewerId) {
   return getPrisma().$transaction(async (db) => {
-    const item = await db.failureCase.findUnique({ where: { id }, select });
+    const item = await db.failureCase.findFirst({ where: caseReference(reference), select });
     if (!item) return null;
+    if (item.kind === 'guide') fail(409, 'Esta guía editorial se administra desde el catálogo versionado.');
+    const { id } = item;
     if (item.revision !== revision) fail(409, 'El caso cambió. Volvé a abrir la ficha para revisarla.');
     if (publish && (item.status !== 'active' || item.outcome !== 'resolved'
       || !item.diagnosis || !item.solution || !item.checks.length || !item.verification)) {
       fail(400, 'Para publicar, registrá un caso resuelto con pruebas, diagnóstico, solución y verificación.');
     }
     const result = await db.failureCase.updateMany({
-      where: { id, revision },
+      where: { id, revision, kind: 'repair' },
       data: publish
         ? { reviewed_at: item.reviewed_at ?? new Date(), reviewed_model: item.reviewed_model ?? item.deviceModel }
         : { ...clearReview, revision: { increment: 1 } },
@@ -136,12 +166,15 @@ export async function review(id, revision, publish, reviewerId) {
   });
 }
 
-export async function setFeedback(id, userId, choice, revision) {
+export async function setFeedback(reference, userId, choice, revision) {
   return getPrisma().$transaction(async (db) => {
-    const item = await db.failureCase.findFirst({ where: { id, ...published }, select: { revision: true } });
+    const item = await db.failureCase.findFirst({
+      where: { AND: [published, caseReference(reference)] },
+      select: { id: true, revision: true },
+    });
     if (!item) return null;
     if (item.revision !== revision) fail(409, 'La ficha cambió. Volvé a abrirla para responder.');
-    const key = { case_id: id, revision, user_id: userId };
+    const key = { case_id: item.id, revision: item.revision, user_id: userId };
     return db.caseFeedback.upsert({
       where: { case_id_revision_user_id: key },
       create: { ...key, choice },
@@ -152,5 +185,5 @@ export async function setFeedback(id, userId, choice, revision) {
 }
 
 export function remove(id, userId) {
-  return getPrisma().failureCase.delete({ where: { id, ...ownerScope(userId) }, select: { id: true } });
+  return getPrisma().failureCase.delete({ where: { id, kind: 'repair', ...ownerScope(userId) }, select: { id: true } });
 }

@@ -1,14 +1,21 @@
 import { useState } from 'react';
-import { Link, Navigate, NavLink, Route, Routes } from 'react-router-dom';
+import { Link, Navigate, NavLink, Route, Routes, useParams } from 'react-router-dom';
 import { useAuth } from './auth/AuthContext.jsx';
 import RequireAuth from './auth/RequireAuth.jsx';
+import SeoHead from './components/SeoHead.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import FailureCasesPage from './pages/FailureCasesPage.jsx';
 import CaseDetailPage from './pages/CaseDetailPage.jsx';
 import CaseEditorPage from './pages/CaseEditorPage.jsx';
 import DeviceModelsPage from './pages/DeviceModelsPage.jsx';
 import { supabase } from './lib/supabase.js';
+import { editorialPath } from './lib/seo.js';
 import fixlectiveWordmark from './assets/brand/fixlective-wordmark.png';
+
+function CanonicalCaseRoute() {
+  const { id } = useParams();
+  return <Navigate to={editorialPath(id)} replace />;
+}
 
 export default function App() {
   const { session } = useAuth();
@@ -30,6 +37,7 @@ export default function App() {
 
   return (
     <>
+      <SeoHead />
       <a className="skip-link" href="#main-content">Ir al contenido</a>
       <header className="site-header">
         <div className="header-inner">
@@ -57,9 +65,11 @@ export default function App() {
       <main id="main-content" className="site-main">
         {signOutError && <p className="form-error mb-6" role="alert">{signOutError}</p>}
         <Routes>
-          <Route path="/" element={<Navigate to="/casos" replace />} />
+          <Route path="/" element={<Navigate to="/casos/" replace />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/casos" element={<FailureCasesPage />} />
+          <Route path="/casos/index.html" element={<Navigate to="/casos/" replace />} />
+          <Route path="/casos/:id/index.html" element={<CanonicalCaseRoute />} />
           <Route path="/casos/:id" element={<CaseDetailPage />} />
           <Route element={<RequireAuth />}>
             <Route path="/casos/nuevo" element={<CaseEditorPage />} />

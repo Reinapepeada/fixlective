@@ -10,6 +10,7 @@
     "test": "tsx --test",
     "db:check": "tsx scripts/check-db.js",
     "db:seed": "prisma db seed",
+    "db:publish-guides": "tsx prisma/publish-guides.js",
     "pretest": "prisma generate"
   },
   "dependencies": {

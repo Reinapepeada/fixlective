@@ -1,0 +1,421 @@
+[
+  {
+    "id": "iphone-11-pantalla-negra-no-enciende",
+    "slug": "iphone-11-pantalla-negra-no-enciende",
+    "title": "iPhone 11 con pantalla negra o que no enciende",
+    "summary": "Cómo probar un iPhone 11 sin imagen ni respuesta, interpretar el reinicio forzado y distinguir una falta de arranque de una posible falla de pantalla.",
+    "category": "encendido",
+    "variant": "",
+    "symptom": "La pantalla queda negra y el equipo no responde al intento normal de encendido.",
+    "checks": [
+      {
+        "procedure": "Probá el reinicio forzado del iPhone 11. Presioná y soltá rápido subir volumen, después bajar volumen y mantené el botón lateral hasta que aparezca el logo.",
+        "result": "Si aparece el logo, el equipo respondió y volvió a iniciar. Registrá si llega a la pantalla de bloqueo.",
+        "expected": "Logo de Apple seguido del arranque.",
+        "conditions": "iPhone 11 con los botones laterales operativos."
+      },
+      {
+        "procedure": "Si sigue sin responder, conectalo a una toma con un cargador y cable Lightning compatibles y de funcionamiento conocido. Dejalo cargar una hora y repetí el intento.",
+        "result": "Si arranca después de cargar, quedó recuperado el encendido en esa prueba. Si no hay señales, la causa todavía requiere evaluación.",
+        "conditions": "Equipo y conector secos, sin daño visible."
+      }
+    ],
+    "diagnosis": "Si el teléfono vibra, recibe llamadas o da señales de actividad mientras sigue negro, anotá ese dato: el equipo puede estar encendido con un problema de imagen. La pantalla negra sola no identifica una pieza averiada.",
+    "solution": "Si vuelve a iniciar, comprobá que podés desbloquearlo y que la imagen se mantiene estable al bloquear y desbloquear. Si el síntoma se repite, registrá en qué momento ocurre.",
+    "verification": "Confirmá que aparece imagen, que el equipo completa el arranque y que responde al bloqueo y desbloqueo.",
+    "details": {
+      "evidence": "manufacturer_guide",
+      "applicability": "iPhone 11 con pantalla negra, bloqueo o falta de respuesta. Se usa la secuencia de Apple para los iPhone con Face ID.",
+      "tools": [
+        "Cargador compatible",
+        "Cable Lightning de prueba"
+      ],
+      "limitations": "La secuencia permite comprobar la respuesta al arranque. La causa de un fallo persistente puede requerir pruebas de pantalla, alimentación o componentes.",
+      "escalation": "Si el equipo sigue sin encender después de la carga y el reinicio, pedí diagnóstico técnico.",
+      "tags": [
+        "pantalla negra",
+        "no enciende",
+        "reinicio forzado",
+        "sin imagen"
+      ],
+      "sources": [
+        {
+          "title": "Si el iPhone no se enciende o tiene la pantalla bloqueada",
+          "publisher": "Apple",
+          "url": "https://support.apple.com/es-la/116940"
+        }
+      ]
+    },
+    "kind": "guide",
+    "device_model_id": "apple-iphone-11",
+    "deviceModel": {
+      "id": "apple-iphone-11",
+      "brand": "Apple",
+      "name": "iPhone 11"
+    },
+    "outcome": "open",
+    "reviewed_at": "2026-12-03T00:00:00.000Z"
+  },
+  {
+    "id": "samsung-galaxy-a52-no-carga-aviso-humedad-usb-c",
+    "slug": "samsung-galaxy-a52-no-carga-aviso-humedad-usb-c",
+    "title": "Samsung Galaxy A52 no carga y muestra una gota de humedad",
+    "summary": "Qué comprobar si el Galaxy A52 bloquea la carga USB-C con un aviso de humedad y cómo saber cuándo corresponde revisar el conector.",
+    "category": "carga",
+    "variant": "Galaxy A52 4G, SM-A525M",
+    "symptom": "El Galaxy A52 no carga por USB-C y aparece un icono de gota o un aviso de humedad.",
+    "checks": [
+      {
+        "procedure": "Desconectá el cable y revisá el exterior del puerto con buena luz. Secá el exterior con un paño y dejá el equipo en un lugar ventilado hasta que esté seco.",
+        "result": "Si el aviso desaparece al secarse, el equipo dejó de bloquear la carga en esa comprobación.",
+        "point": "Puerto USB-C",
+        "conditions": "Equipo desconectado. Evitá calor y objetos dentro del conector."
+      },
+      {
+        "procedure": "Cuando el equipo esté completamente seco, probá un cable y cargador compatibles que funcionen en otro equipo.",
+        "result": "Que el porcentaje aumente y el aviso no reaparezca confirma que volvió la carga en esa prueba.",
+        "expected": "Carga estable sin aviso de humedad."
+      }
+    ],
+    "diagnosis": "Samsung describe el aviso como una protección que interrumpe la carga por cable al detectar humedad en el puerto. Si persiste con todos los elementos secos, hace falta evaluar el puerto y el contexto del ingreso de líquido.",
+    "solution": "Reanudá la carga por USB-C una vez que todo esté seco. Si la alerta vuelve, desconectá el cargador y continuá con una revisión técnica.",
+    "verification": "Observá una carga estable con un cable de prueba y comprobá que el indicador de humedad no reaparece.",
+    "details": {
+      "evidence": "manufacturer_guide",
+      "applicability": "Galaxy A52 4G SM-A525M con aviso de humedad durante la carga por cable. La guía del fabricante figura en el soporte de esa variante.",
+      "tools": [
+        "Iluminación",
+        "Paño seco",
+        "Cable USB-C de prueba"
+      ],
+      "limitations": "La ficha trata el aviso de humedad. Una falla de carga sin ese aviso necesita otro recorrido de diagnóstico.",
+      "escalation": "Si la alerta sigue con el puerto seco o hubo una inmersión o derrame, solicitá revisión del equipo.",
+      "tags": [
+        "no carga",
+        "usb c",
+        "gota de agua",
+        "puerto de carga",
+        "humedad"
+      ],
+      "sources": [
+        {
+          "title": "Qué hacer si aparece el icono de gota y el dispositivo no carga",
+          "publisher": "Samsung Argentina",
+          "url": "https://www.samsung.com/ar/support/mobile-devices/my-device-displays-a-water-drop-icon-and-will-not-charge/"
+        },
+        {
+          "title": "Soporte del Galaxy A52 SM-A525M",
+          "publisher": "Samsung Argentina",
+          "url": "https://www.samsung.com/ar/support/model/SM-A525MZKEARM/"
+        }
+      ]
+    },
+    "kind": "guide",
+    "device_model_id": "samsung-a52",
+    "deviceModel": {
+      "id": "samsung-a52",
+      "brand": "Samsung",
+      "name": "Galaxy A52"
+    },
+    "outcome": "open",
+    "reviewed_at": "2026-12-03T00:00:00.000Z"
+  },
+  {
+    "id": "samsung-galaxy-a52-no-detecta-tarjeta-sim",
+    "slug": "samsung-galaxy-a52-no-detecta-tarjeta-sim",
+    "title": "Samsung Galaxy A52 no detecta la tarjeta SIM",
+    "summary": "Cómo aislar el mensaje «No se detectó la SIM» en un Galaxy A52 con pruebas cruzadas de tarjeta y bandeja antes de atribuirlo al teléfono.",
+    "category": "conectividad",
+    "variant": "Galaxy A52 4G, SM-A525M",
+    "symptom": "El equipo muestra que no hay tarjeta SIM colocada o deja de reconocer la SIM física.",
+    "checks": [
+      {
+        "procedure": "Reiniciá y revisá si vuelve a registrar la SIM. Si el error sigue, apagá el teléfono y extraé la bandeja por el orificio de expulsión indicado.",
+        "result": "Si vuelve a detectar la tarjeta al reiniciar, registrá si el problema reaparece en uso.",
+        "conditions": "Buscar el mensaje de detección de SIM, distinto de la falta de cobertura."
+      },
+      {
+        "procedure": "Inspeccioná la tarjeta y recolocala en el sentido que indica la bandeja. Si sigue el error, probá esa SIM en otro teléfono compatible y operativo.",
+        "result": "Si también falla en el equipo de control, la tarjeta es la principal sospecha. Si en el otro equipo funciona, probá una SIM operativa en el A52.",
+        "point": "Tarjeta y bandeja SIM"
+      }
+    ],
+    "diagnosis": "La prueba cruzada distingue una tarjeta que falla en varios teléfonos de un A52 que rechaza tarjetas de funcionamiento conocido. La falta de señal con la tarjeta detectada se investiga por separado.",
+    "solution": "Si la SIM falla en ambos teléfonos, pedí un reemplazo a la operadora. Si varias tarjetas operativas fallan solo en el A52, revisá la bandeja y derivá a diagnóstico del equipo.",
+    "verification": "Con el teléfono encendido, verificá que aparece la SIM en el administrador de SIM y que el equipo mantiene su detección después de reiniciar.",
+    "details": {
+      "evidence": "manufacturer_guide",
+      "applicability": "Galaxy A52 4G SM-A525M que deja de detectar una SIM física.",
+      "tools": [
+        "Extractor de bandeja",
+        "SIM compatible operativa",
+        "Teléfono de control"
+      ],
+      "limitations": "La detección de la SIM y el registro en la red son pruebas distintas. El procedimiento no determina por sí solo si hay una falla eléctrica del lector.",
+      "escalation": "Tras descartar la tarjeta y la colocación de la bandeja, derivá si el equipo sigue sin reconocer una SIM conocida.",
+      "tags": [
+        "no detecta sim",
+        "sin sim",
+        "tarjeta sim",
+        "bandeja"
+      ],
+      "sources": [
+        {
+          "title": "Cómo corregir el error de tarjeta SIM no detectada en Galaxy",
+          "publisher": "Samsung Argentina",
+          "url": "https://www.samsung.com/ar/support/mobile-devices/how-to-fix-the-no-sim-card-detected-error-on-samsung-galaxy-devices/"
+        },
+        {
+          "title": "Soporte del Galaxy A52 SM-A525M",
+          "publisher": "Samsung Argentina",
+          "url": "https://www.samsung.com/ar/support/model/SM-A525MZKEARM/"
+        }
+      ]
+    },
+    "kind": "guide",
+    "device_model_id": "samsung-a52",
+    "deviceModel": {
+      "id": "samsung-a52",
+      "brand": "Samsung",
+      "name": "Galaxy A52"
+    },
+    "outcome": "open",
+    "reviewed_at": "2026-12-03T00:00:00.000Z"
+  },
+  {
+    "id": "motorola-moto-g60-no-carga-por-usb-c",
+    "slug": "motorola-moto-g60-no-carga-por-usb-c",
+    "title": "Motorola Moto G60 no carga por USB-C",
+    "summary": "Pruebas para aislar el cable, el cargador, la toma o una descarga profunda cuando el Moto G60 no muestra carga por USB-C.",
+    "category": "carga",
+    "variant": "",
+    "symptom": "El Moto G60 no muestra el indicador de carga o el porcentaje queda igual al conectar un cargador.",
+    "checks": [
+      {
+        "procedure": "Probá una toma, un cargador y un cable USB-C compatibles y de funcionamiento conocido. Retirá la funda si impide que el cable asiente por completo.",
+        "result": "Si carga con otro conjunto, alterná un componente por vez para identificar cuál deja de funcionar.",
+        "point": "Conexión USB-C",
+        "conditions": "Equipo y conectores secos, sin señales de deterioro."
+      },
+      {
+        "procedure": "Si estaba completamente descargado, dejalo conectado unos diez minutos antes de evaluar nuevamente el indicador.",
+        "result": "Si aparece el indicador y después sube el porcentaje, el equipo aceptó carga en esa prueba.",
+        "expected": "Indicador visible y porcentaje en aumento."
+      }
+    ],
+    "diagnosis": "El manual del Moto G60 propone descartar alimentación externa y dar tiempo de recuperación a una batería totalmente descargada. La falta de carga con accesorios de control requiere otras comprobaciones.",
+    "solution": "Sustituí el accesorio confirmado como defectuoso. Si el mismo síntoma persiste con todos los elementos de control, registrá la combinación usada para el diagnóstico técnico.",
+    "verification": "Con el accesorio descartado o sustituido, confirmá que la carga se detecta y que el porcentaje aumenta durante la observación.",
+    "details": {
+      "evidence": "manufacturer_guide",
+      "applicability": "Moto G60 con problemas de carga por USB-C. Basado en la sección de problemas de carga del manual del modelo.",
+      "tools": [
+        "Cable USB-C compatible",
+        "Cargador de prueba",
+        "Toma de control"
+      ],
+      "limitations": "Estas pruebas no identifican una avería de batería, puerto o placa. El indicador depende del nivel inicial de carga y del estado del equipo.",
+      "escalation": "Si el indicador no aparece o la carga se interrumpe con un conjunto de control, derivá para revisar alimentación y conector.",
+      "tags": [
+        "moto g60",
+        "no carga",
+        "usb c",
+        "batería descargada",
+        "cargador"
+      ],
+      "sources": [
+        {
+          "title": "Guía de usuario Moto G60 · Problemas de carga",
+          "publisher": "Motorola",
+          "url": "https://help.motorola.com/hc/3260/11/pdf/help-moto-g60-11-global-es-es.pdf#page=317"
+        }
+      ]
+    },
+    "kind": "guide",
+    "device_model_id": "motorola-g60",
+    "deviceModel": {
+      "id": "motorola-g60",
+      "brand": "Motorola",
+      "name": "Moto G60"
+    },
+    "outcome": "open",
+    "reviewed_at": "2026-12-03T00:00:00.000Z"
+  },
+  {
+    "id": "motorola-moto-g60-se-reinicia-solo-modo-seguro",
+    "slug": "motorola-moto-g60-se-reinicia-solo-modo-seguro",
+    "title": "Motorola Moto G60 se reinicia solo: prueba en modo seguro",
+    "summary": "Cómo comparar el uso normal y el modo seguro en el Moto G60 para investigar reinicios intermitentes y saber cuándo revisar aplicaciones.",
+    "category": "software",
+    "variant": "",
+    "symptom": "El Moto G60 vuelve a arrancar sin que el usuario presione el botón de encendido.",
+    "checks": [
+      {
+        "procedure": "Registrá cuándo reinicia y revisá actualizaciones pendientes del sistema y las aplicaciones. Comprobá también cuánto almacenamiento libre queda.",
+        "result": "Los reinicios asociados con una aplicación o un contexto repetible ayudan a definir la siguiente prueba.",
+        "conditions": "Anotá el punto de partida antes de cambiar varias cosas."
+      },
+      {
+        "procedure": "Activá el modo seguro desde el menú de apagado según el manual. Intentá repetir la situación en que ocurría el reinicio durante un período comparable.",
+        "result": "Si se mantiene estable en modo seguro, una aplicación descargada es una posibilidad. Si también reinicia allí, la causa sigue abierta.",
+        "expected": "Comparación reproducible entre modo normal y modo seguro."
+      }
+    ],
+    "diagnosis": "El modo seguro suspende las aplicaciones descargadas durante la prueba. La ausencia de reinicios solo es orientativa si se observa el equipo bajo condiciones parecidas.",
+    "solution": "Si queda estable en modo seguro, volvé al modo normal y revisá las aplicaciones instaladas recientemente, de a una. Reiniciá y repetí la comprobación después de cada cambio.",
+    "verification": "Probá el equipo en modo normal durante un período comparable y registrá si vuelve a reiniciarse en la misma situación.",
+    "details": {
+      "evidence": "manufacturer_guide",
+      "applicability": "Moto G60 que reinicia de forma aleatoria. El recorrido usa las opciones descritas en el manual de Motorola.",
+      "tools": [
+        "Menú de apagado",
+        "Registro del momento del reinicio"
+      ],
+      "limitations": "Un período corto sin reinicios aporta poca evidencia cuando el síntoma ocurre de manera esporádica.",
+      "escalation": "Si los reinicios continúan también en modo seguro y con las actualizaciones aplicadas, pedí diagnóstico técnico.",
+      "tags": [
+        "se reinicia",
+        "reinicios aleatorios",
+        "modo seguro",
+        "aplicaciones",
+        "android"
+      ],
+      "sources": [
+        {
+          "title": "Guía de usuario Moto G60 · Reinicios aleatorios",
+          "publisher": "Motorola",
+          "url": "https://help.motorola.com/hc/3260/11/pdf/help-moto-g60-11-global-es-es.pdf#page=303"
+        }
+      ]
+    },
+    "kind": "guide",
+    "device_model_id": "motorola-g60",
+    "deviceModel": {
+      "id": "motorola-g60",
+      "brand": "Motorola",
+      "name": "Moto G60"
+    },
+    "outcome": "open",
+    "reviewed_at": "2026-12-03T00:00:00.000Z"
+  },
+  {
+    "id": "iphone-11-no-carga-despues-de-caida",
+    "slug": "iphone-11-no-carga-despues-de-caida",
+    "title": "iPhone 11 no carga después de una caída: caso de placa",
+    "summary": "Caso de banco de REWA Academy en el que un iPhone 11 dejó de cargar tras un golpe. Incluye el hallazgo visual, la lectura USB y el resultado reportado.",
+    "category": "carga",
+    "variant": "",
+    "symptom": "El iPhone 11 dejó de cargar por cable después de una caída.",
+    "checks": [
+      {
+        "procedure": "Aislá los factores externos con un cable Lightning y un cargador de funcionamiento conocido. En banco, observá el comportamiento de la corriente al conectar el teléfono.",
+        "result": "En el caso publicado, REWA usó un medidor USB y registró ausencia de corriente de carga. La publicación no indica un valor numérico.",
+        "point": "Entrada USB del cargador",
+        "conditions": "Compará con un conjunto de alimentación validado y anotá cómo se hizo la medición."
+      },
+      {
+        "procedure": "Si el golpe y las pruebas apuntan al interior, registrá cualquier daño visible durante la inspección técnica.",
+        "result": "REWA describió una fisura en un borde de la placa lógica de este equipo.",
+        "point": "Borde de la placa lógica"
+      }
+    ],
+    "diagnosis": "La ausencia de corriente y la fisura describen este equipo. Se necesitan pruebas adicionales para localizar una avería en otro iPhone 11 con el mismo síntoma.",
+    "solution": "REWA informó que la corriente de carga regresó después de reemplazar el integrado USB identificado como U6300. El artículo describe un trabajo de banco.",
+    "verification": "La fuente reporta recuperación de la corriente de carga. Si reproducís el diagnóstico en otro equipo, registrá también si el porcentaje aumenta y si la carga se sostiene.",
+    "details": {
+      "evidence": "documented_repair",
+      "applicability": "Un iPhone 11 que dejó de cargar después de una caída, descrito por el taller autor. Útil como referencia para equipos con el mismo antecedente.",
+      "tools": [
+        "Accesorios Lightning de control",
+        "Medidor USB",
+        "Inspección de banco"
+      ],
+      "limitations": "La fuente no publica una lectura numérica ni una duración de la prueba. Un síntoma similar puede tener otra causa.",
+      "escalation": "Si descartaste el cargador y el cable y hay signos de impacto interno, derivá a un técnico de placa para medición antes de cambiar componentes.",
+      "tags": [
+        "no carga",
+        "después de caída",
+        "medidor usb",
+        "placa lógica",
+        "u6300"
+      ],
+      "sources": [
+        {
+          "title": "iPhone 11 Repair Cases · Caso 2, falla de carga tras caída",
+          "publisher": "REWA Academy",
+          "url": "https://rewa.tech/iphone-11-repair-cases/"
+        }
+      ]
+    },
+    "kind": "guide",
+    "device_model_id": "apple-iphone-11",
+    "deviceModel": {
+      "id": "apple-iphone-11",
+      "brand": "Apple",
+      "name": "iPhone 11"
+    },
+    "outcome": "open",
+    "reviewed_at": "2026-12-03T00:00:00.000Z"
+  },
+  {
+    "id": "iphone-11-se-reinicia-cada-3-minutos-despues-reparacion",
+    "slug": "iphone-11-se-reinicia-cada-3-minutos-despues-reparacion",
+    "title": "iPhone 11 se reinicia cada 3 minutos después de una reparación",
+    "summary": "Un caso de REWA Academy con reinicios periódicos tras un trabajo en la carcasa. Qué observar en los registros de diagnóstico y qué reparación reportó el taller.",
+    "category": "encendido",
+    "variant": "",
+    "symptom": "El iPhone 11 reinicia aproximadamente cada tres minutos después de un trabajo en la carcasa o el vidrio trasero.",
+    "checks": [
+      {
+        "procedure": "Cronometrá el intervalo y revisá si el reinicio empezó después de intervenir el equipo. Cuando se pueda acceder a iOS, buscá registros panic-full en los datos de análisis.",
+        "result": "Los reinicios repetidos con un intervalo regular y un registro asociado aportan contexto para revisar los componentes involucrados. REWA usó el informe de diagnóstico para orientar su caso.",
+        "conditions": "La ruta a los datos de análisis puede variar según la versión de iOS."
+      },
+      {
+        "procedure": "En banco, contrastá el registro con los componentes intervenidos y anotá si el cambio elimina o solo interrumpe temporalmente el reinicio.",
+        "result": "REWA informó que trabajar sobre el conector de batería dio una mejoría temporal y que la intervención posterior en la placa no resolvió el síntoma."
+      }
+    ],
+    "diagnosis": "El caso muestra por qué conviene leer el informe y revisar el antecedente de reparación antes de reemplazar componentes. La fuente no identifica un código de diagnóstico universal para este patrón.",
+    "solution": "El taller autor reportó que el reinicio dejó de ocurrir después de reemplazar el flex del puerto de carga Lightning.",
+    "verification": "En un equipo nuevo con ese síntoma, comprobá que permanezca operativo durante varios intervalos previos al reinicio y registrá si vuelven a aparecer informes panic-full.",
+    "details": {
+      "evidence": "documented_repair",
+      "applicability": "Caso externo de iPhone 11 con reinicio periódico tras una reparación. El historial de la intervención es parte del diagnóstico.",
+      "tools": [
+        "Cronómetro",
+        "Datos de análisis de iOS"
+      ],
+      "limitations": "La fuente no especifica el código exacto ni la duración de la prueba posterior. El intervalo por sí solo no confirma qué pieza falla.",
+      "escalation": "Si el reinicio se repite o el informe apunta a un elemento que requiere abrir el equipo, continuá con diagnóstico de banco.",
+      "tags": [
+        "reinicia cada 3 minutos",
+        "panic full",
+        "cambio de carcasa",
+        "flex de carga",
+        "lightning"
+      ],
+      "sources": [
+        {
+          "title": "iPhone 11 Repair Cases · Caso 1, reinicios periódicos",
+          "publisher": "REWA Academy",
+          "url": "https://rewa.tech/iphone-11-repair-cases/"
+        },
+        {
+          "title": "iPhone Kernel Panics",
+          "publisher": "iFixit",
+          "url": "https://www.ifixit.com/Wiki/iPhone_Kernel_Panics"
+        }
+      ]
+    },
+    "kind": "guide",
+    "device_model_id": "apple-iphone-11",
+    "deviceModel": {
+      "id": "apple-iphone-11",
+      "brand": "Apple",
+      "name": "iPhone 11"
+    },
+    "outcome": "open",
+    "reviewed_at": "2026-12-03T00:00:00.000Z"
+  }
+]

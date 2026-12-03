@@ -5,14 +5,20 @@ import * as deviceModels from '../services/device-models.service.js';
 import { searchCases } from '../lib/case-search.js';
 import CaseStatus from './CaseStatus.jsx';
 import ListState from './ListState.jsx';
+import editorialCases from '../../content/public-cases.json';
 
 const statusTabs = [['active', 'Activos'], ['archived', 'Archivados'], ['all', 'Todos']];
 
+function publicModels(records) {
+  return [...new Map(records.filter((item) => item.deviceModel)
+    .map((item) => [item.device_model_id, item.deviceModel])).values()];
+}
+
 export default function FailureCaseList({ isMember }) {
   const [params, setParams] = useSearchParams();
-  const [items, setItems] = useState([]);
-  const [models, setModels] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [items, setItems] = useState(isMember ? [] : editorialCases);
+  const [models, setModels] = useState(() => isMember ? [] : publicModels(editorialCases));
+  const [loading, setLoading] = useState(isMember);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
   const modelId = params.get('modelo') ?? '';
@@ -23,7 +29,7 @@ export default function FailureCaseList({ isMember }) {
   useEffect(() => {
     const controller = new AbortController();
     const signal = controller.signal;
-    setLoading(true);
+    if (isMember) setLoading(true);
     setError('');
 
     async function load() {
@@ -36,12 +42,13 @@ export default function FailureCaseList({ isMember }) {
         } else {
           const records = await cases.getPublic(null, signal);
           if (signal.aborted) return;
-          setItems(records);
-          setModels([...new Map(records.filter((item) => item.deviceModel)
-            .map((item) => [item.device_model_id, item.deviceModel])).values()]);
+          const combined = [...new Map([...editorialCases, ...records]
+            .map((item) => [item.id, item])).values()];
+          setItems(combined);
+          setModels(publicModels(combined));
         }
       } catch (err) {
-        if (!signal.aborted) setError(err.response?.data?.data?.message ?? 'Intentá de nuevo.');
+        if (!signal.aborted && isMember) setError(err.response?.data?.data?.message ?? 'Intentá de nuevo.');
       } finally {
         if (!signal.aborted) setLoading(false);
       }
@@ -121,9 +128,11 @@ export default function FailureCaseList({ isMember }) {
                 </header>
                 <div className="p-5">
                   <h2 className="text-xl leading-snug font-medium break-words">
-                    <Link className="hover:underline" to={'/casos/' + encodeURIComponent(item.id)}
-                      state={{ librarySearch }}>{item.symptom}</Link>
+                    <Link className="hover:underline"
+                      to={'/casos/' + encodeURIComponent(item.slug ?? item.id) + (item.kind === 'guide' ? '/' : '')}
+                      state={{ librarySearch }}>{item.title || item.symptom}</Link>
                   </h2>
+                  {item.summary && <p className="mt-2 text-on-surface-variant">{item.summary}</p>}
                   {item.checks?.[0] && (
                     <p className="mt-3 break-words">
                       <strong className="font-semibold">Primera prueba</strong>

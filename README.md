@@ -85,6 +85,14 @@ Los endpoints de modelos y casos de trabajo requieren `Authorization: Bearer <ac
 
 Un modelo contiene `id`, `brand` y `name`. En los casos, `outcome` representa el resultado técnico y `status` controla el archivo. Consultá la [guía de permisos y revisión](docs/verification/AUTH.md) para publicar fichas.
 
+## Catálogo editorial público
+
+El catálogo versionado vive en [frontend/content/public-cases.json](frontend/content/public-cases.json). Cada ficha declara su alcance, tipo de evidencia, pruebas, resultados, límites y fuentes. Las guías de fabricante y las reparaciones publicadas por un tercero se identifican en la ficha.
+
+Después de aplicar las migraciones, ejecutá `npm run db:publish-guides` desde `backend/` para sincronizar las guías del catálogo con PostgreSQL. Repetir el comando con el catálogo intacto conserva las revisiones. Mantené los slugs publicados al corregir una ficha.
+
+El build de `frontend/` genera HTML inicial, metadatos, canónicas, datos estructurados y un sitemap para la biblioteca y el catálogo editorial. Los casos aportados desde la app reciben sus metadatos públicos después de la revisión y se descubren desde la biblioteca. El sitemap reúne las páginas editoriales generadas durante el build.
+
 ## Despliegue del backend
 
 El [Blueprint de Render](render.yaml) configura un Web Service con raíz `backend`, build `npm ci --include=dev && npx prisma generate`, arranque `npm start` y chequeo en `/api/health`. Cargá `DATABASE_URL` y `DIRECT_URL` en el panel de Render. Aplicá la migración y el seed en Supabase antes del primer despliegue.

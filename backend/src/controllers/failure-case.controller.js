@@ -3,12 +3,7 @@ import { findById as findModel } from '../models/device-model.model.js';
 import { isReviewer } from '../lib/reviewers.js';
 import { fail, textField, validateBody } from '../middlewares/validation.js';
 
-const textFields = [
-  ['diagnosis', 'El diagnóstico', 2000],
-  ['solution', 'La solución', 2000],
-  ['variant', 'La variante', 120],
-  ['verification', 'La comprobación final', 1000],
-];
+import { caseTextFields, readCaseText, validatedChecks, validatedDetails } from '../lib/case-content.js';
 
 async function requireCase(operation, editable = false) {
   try {
@@ -27,22 +22,9 @@ function modelFilter({ deviceModelId }) {
   return deviceModelId;
 }
 
-function validatedChecks(checks) {
-  if (!Array.isArray(checks) || checks.length > 8) {
-    fail(400, 'Podés registrar hasta 8 pruebas.');
-  }
-  return checks.map((check) => {
-    validateBody(check, ['procedure', 'result']);
-    return {
-      procedure: textField(check, 'procedure', 'La prueba', 300, true),
-      result: textField(check, 'result', 'El resultado', 500, true),
-    };
-  });
-}
-
 async function validated(body, partial = false) {
-  validateBody(body, ['device_model_id', 'symptom', 'status', 'outcome', 'checks', ...textFields.map(([key]) => key)]);
-  const data = {};
+  validateBody(body, ['device_model_id', 'symptom', 'status', 'outcome', 'checks', 'details', ...caseTextFields.map(([key]) => key)]);
+  const data = readCaseText(body);
   if (!partial || 'device_model_id' in body) {
     data.device_model_id = textField(body, 'device_model_id', 'El modelo', 100, true);
     if (!(await findModel(data.device_model_id))) fail(400, 'Elegí un modelo de celular existente.');
@@ -50,8 +32,9 @@ async function validated(body, partial = false) {
   if (!partial || 'symptom' in body) {
     data.symptom = textField(body, 'symptom', 'El síntoma', 500, true);
   }
-  for (const [key, label, limit] of textFields) {
-    if (key in body) data[key] = textField(body, key, label, limit);
+  if ('details' in body) {
+    data.details = validatedDetails(body.details);
+    if (data.details.evidence) fail(400, 'El tipo de evidencia editorial lo asigna el equipo de publicación.');
   }
   if ('checks' in body) data.checks = validatedChecks(body.checks);
   if ('outcome' in body) {
@@ -93,8 +76,8 @@ export async function create(req, res) {
 export async function update(req, res) {
   const { id } = req.params;
   const userId = req.user.id;
-  await requireCase(cases.findById(id, userId), true);
-  const data = await requireCase(cases.update(id, await validated(req.body, true), userId));
+  const item = await requireCase(cases.findById(id, userId), true);
+  const data = await requireCase(cases.update(item.id, await validated(req.body, true), userId));
   res.json({ status: 'ok', data });
 }
 
@@ -119,6 +102,7 @@ export async function setFeedback(req, res) {
 }
 
 export async function remove(req, res) {
-  const data = await requireCase(cases.remove(req.params.id, req.user.id));
+  const item = await requireCase(cases.findById(req.params.id, req.user.id), true);
+  const data = await requireCase(cases.remove(item.id, req.user.id));
   res.json({ status: 'ok', data });
 }

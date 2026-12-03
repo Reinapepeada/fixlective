@@ -30,7 +30,7 @@ export default function CaseEditorPage() {
   }, [id]);
 
   function saved(item) {
-    navigate('/casos/' + encodeURIComponent(item.id), {
+    navigate('/casos/' + encodeURIComponent(item.slug ?? item.id), {
       replace: true,
       state: { librarySearch: backSearch, notice: id ? 'Cambios guardados.' : 'Caso guardado.' },
     });
@@ -43,7 +43,7 @@ export default function CaseEditorPage() {
       </Link>
       <h1 className="mb-6">{id ? 'Editar caso' : 'Registrar caso'}</h1>
       {error ? <p className="form-error" role="alert">{error}</p>
-        : id && record?.id !== id ? <p className="list-state" role="status">Cargando ficha…</p>
+        : id && record?.id !== id && record?.slug !== id ? <p className="list-state" role="status">Cargando ficha…</p>
           : <FailureCaseForm key={id ?? params.get('modelo') ?? ''} editing={id ? record : null} initialModelId={params.get('modelo')}
             onSaved={saved} cancelTo={detail ?? library} cancelState={{ librarySearch: backSearch }} />}
     </section>

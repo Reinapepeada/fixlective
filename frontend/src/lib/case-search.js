@@ -35,9 +35,11 @@ export function searchCases(items, query) {
       ...modelWords(model?.brand ?? ''),
       ...modelWords(item.variant ?? ''),
     ]);
-    const evidence = (item.checks ?? []).flatMap((check) => [check.procedure, check.result]);
+    const evidence = (item.checks ?? []).flatMap((check) =>
+      [check.procedure, check.result, check.expected, check.point, check.conditions, check.measurement?.unit]);
     const caseTokens = new Set(words([
-      item.symptom, item.diagnosis, item.solution, item.verification, ...evidence,
+      item.title, item.summary, item.category, item.symptom, item.diagnosis, item.solution, item.verification,
+      item.details?.applicability, ...(item.details?.tags ?? []), ...evidence,
     ].join(' ')));
     const concepts = new Set([...caseTokens].map(canonical));
     let score = 0;
